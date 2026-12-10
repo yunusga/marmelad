@@ -1,6 +1,7 @@
 const fs = require('fs');
 const path = require('path');
-const camelCase = require('camelcase');
+const camelCaseMod = require('camelcase');
+const camelCase = camelCaseMod.default ?? camelCaseMod;
 
 class Database {
   constructor() {
