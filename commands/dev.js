@@ -790,9 +790,9 @@ module.exports = (opts) => {
    * Clean build directory
    */
   gulp.task('clean', (done) => {
-    const del = require('del');
+    const fs = require('node:fs');
 
-    del.sync(settings.paths.dist);
+    fs.rmSync(settings.paths.dist, { recursive:true, force:true, });
     done();
   });
 
