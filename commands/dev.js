@@ -14,20 +14,18 @@ const bsSP = require('browser-sync').create('Dev Server');
 const rename = require('gulp-rename');
 const uglify = require('gulp-uglify');
 const postcss = require('gulp-postcss');
-const flexBugsFixes = require('postcss-flexbugs-fixes');
-const momentumScrolling = require('postcss-momentum-scrolling');
-const inlineSvg = require('postcss-inline-svg');
 const easingGradients = require('postcss-easing-gradients');
-const viewportHeightCorrection = require('postcss-viewport-height-correction');
+const inlineSvg = require('postcss-inline-svg');
 const sass = require('gulp-sass')(require('sass'));
 const sassGlob = require('gulp-sass-glob');
 const gif = require('gulp-if');
-const plumber = require('gulp-plumber');
+const plumber = require('../modules/gulp/plumber');
+const tap = require('../modules/gulp/tap');
 const combineAndSortMQ = require('postcss-sort-media-queries');
 const concat = require('gulp-concat');
 const GLOB = require('glob');
 const pkg = require('../package.json');
-const pipeErrorStop = require('../modules/pipe-error-stop');
+const pipeErrorStop = require('../modules/gulp/pipe-error-stop');
 const TCI = require('../modules/tci');
 const DB = new (require('../modules/database'))();
 const authArgs = require('../modules/authArgs');
@@ -96,11 +94,10 @@ module.exports = (opts) => {
 
   templater.init(settings, DB.getStore());
 
-  const gulpNunjucks = require('../modules/nunjucks/gulp');
+  const nunjucks = require('../modules/nunjucks/gulp');
   const gulpPostHTML = require('../modules/posthtml/gulp');
   const posthtmlBem = require('../modules/posthtml/bem');
   const getBlocksSet = require('../modules/lagman/getBlocksSet');
-  const tap = require('../modules/gulp/tap');
 
   /**
    * Nunjucks
@@ -125,7 +122,7 @@ module.exports = (opts) => {
 
         DB.set('currentPage', templateName);
       }))
-      .pipe(gulpNunjucks(templater, DB.getStore()))
+      .pipe(nunjucks(templater, DB.getStore()))
       .pipe(pipeErrorStop({
         errorCallback: (error) => {
           hasError = true;
@@ -296,7 +293,6 @@ module.exports = (opts) => {
    * Scripts blocks
    */
   gulp.task('scripts:others', (done) => {
-    const babel = require('gulp-babel');
     const include = require('gulp-include');
 
     let hasError = false;
@@ -315,10 +311,6 @@ module.exports = (opts) => {
         extensions: 'js',
         hardFail: false,
       })).on('error', console.log)
-      .pipe(babel({
-        presets: ['@babel/preset-env'].map(require.resolve),
-        plugins: ['@babel/plugin-transform-object-assign'].map(require.resolve),
-      }))
       .pipe(gulp.dest(`${settings.paths.storage}/${settings.folders.js.src}`));
 
     stream.on('end', () => {
@@ -420,9 +412,6 @@ module.exports = (opts) => {
       }))
       .pipe(concat('plugins.min.css'))
       .pipe(postcss([
-        viewportHeightCorrection(),
-        momentumScrolling(),
-        flexBugsFixes(),
         combineAndSortMQ(),
       ], { from: undefined }))
       .pipe(gulp.dest(`${settings.paths.storage}/css`))
@@ -484,10 +473,7 @@ module.exports = (opts) => {
         indentedSyntax: true,
       })))
       .pipe(postcss([
-        viewportHeightCorrection(),
         combineAndSortMQ(postcssOpts.sortMQ),
-        momentumScrolling(postcssOpts.momentumScrolling),
-        flexBugsFixes(),
         inlineSvg(postcssOpts.inlineSvg),
         easingGradients(postcssOpts.easingGradients),
         autoprefixer(),
