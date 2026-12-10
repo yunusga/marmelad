@@ -1,12 +1,20 @@
-const fs = require('fs');
+const {
+  existsSync,
+} = require('node:fs');
+
+const { normalizeMarmeladPaths } = require('./normalize-path');
 
 module.exports = () => {
   const mmdSettingsPath = `${process.cwd()}/marmelad/settings.marmelad`;
 
-  if (!fs.existsSync(`${mmdSettingsPath}.js`)) {
+  if (!existsSync(`${mmdSettingsPath}.js`)) {
     console.log('[startup error] settings.marmelad.js не найден. Возможно marmelad запускается в директории без проекта.');
     process.exit(1);
   }
 
-  return require(mmdSettingsPath);
+  const settings = require(mmdSettingsPath);
+
+  normalizeMarmeladPaths(settings);
+
+  return settings;
 };

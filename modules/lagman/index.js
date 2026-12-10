@@ -1,5 +1,10 @@
 const path = require('path');
+const {
+  join,
+} = require("node:path");
+
 const glob = require('glob');
+const { normalizeMarmeladPaths } = require('../normalize-path');
 
 class Lagman {
   constructor() {
@@ -13,13 +18,13 @@ class Lagman {
   }
 
   init(opts) {
-    this.store.src = path.join(opts._pages, '**', '*.html');
+    this.store.src = normalizeMarmeladPaths(join(opts._pages, '**', '*.{html,njk}'));
 
-    glob.sync(path.join(opts._blocks, '**', '*.html')).forEach((block) => {
+    glob.sync(normalizeMarmeladPaths(join(opts._blocks, '**', '*.{html,njk}')), { posix: true }).forEach((block) => {
       this.create(block, 'blocks');
     });
 
-    glob.sync(path.join(opts._pages, '**', '*.html')).forEach((page) => {
+    glob.sync(normalizeMarmeladPaths(join(opts._pages, '**', '*.{html,njk}')), { posix: true }).forEach((page) => {
       this.create(page, 'pages');
     });
   }
