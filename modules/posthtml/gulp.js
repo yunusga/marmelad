@@ -1,97 +1,89 @@
+'use strict';
+
 const path = require('path');
-const transform = require('through2').obj;
-
-const PLUGIN_NAME = 'gulp-posthtml';
-
+const { Transform } = require('stream');
 const posthtml = require('posthtml');
 const posthtmlrc = require('posthtml-load-config');
 
-const PluginError = require('plugin-error');
+const PLUGIN_NAME = 'gulp-posthtml';
 
-function rc(cb) {
-  return function (plugins, options) {
-    if (Array.isArray(plugins)) {
-      return cb(() => Promise.resolve({ plugins: plugins, options: options })) // eslint-disable-line standard/no-callback-literal
-    } else if (typeof plugins === 'function') {
-      return cb((file) => Promise.resolve(plugins(file))) // eslint-disable-line standard/no-callback-literal
-    } else {
-      const ctx = plugins || {}
+function createPluginError(message, cause) {
+  const err = new Error(`[${PLUGIN_NAME}] ${message}`);
+  err.plugin = PLUGIN_NAME;
 
-      return cb((file) => { // eslint-disable-line standard/no-callback-literal
-        const config = {}
-
-        if (ctx.config) {
-          config.path = path.resolve(ctx.config)
-        } else {
-          config.path = file.dirname
-        }
-
-        config.ctx = { file: file, options: ctx }
-
-        return posthtmlrc(config.ctx, config.path)
-      })
-    }
+  if (cause && cause.stack) {
+    err.stack = `${err.stack.split('\n')[0]}\n${cause.stack.split('\n').slice(1).join('\n')}`;
   }
+
+  return err;
 }
+
+function createConfigLoader(plugins, options) {
+  if (Array.isArray(plugins)) {
+    return () => Promise.resolve({ plugins, options });
+  }
+
+  if (typeof plugins === 'function') {
+    return (file) => Promise.resolve(plugins(file));
+  }
+
+  const ctx = plugins || {};
+
+  return (file) => {
+    const configPath = ctx.config ? path.resolve(ctx.config) : file.dirname;
+    const configCtx = { file, options: ctx };
+
+    return posthtmlrc(configCtx, configPath);
+  };
+}
+
 /**
- * @author Ivan Voishev (@voishev) <voischev.ivan@ya.ru>
- * @description PostHTML Plugin for Gulp
- * @license MIT
+ * PostHTML Plugin for Gulp 5.
  *
- * @module gulp-posthtml
- * @version 3.0.0
- *
- * @requires plugin-error
- * @requires through2
- * @requires posthtml
- * @requires posthtml-load-config
- *
- * @method gulp-posthtml
- *
- * @param  {Array}  plugins PostHTML Plugins
- * @param  {Object} options PostHTML Options
- *
- * @return {Function}       Stream (Transform)
+ * @param {Array|Function|object} [plugins] PostHTML plugins array, resolver function, or options
+ * @param {object} [options] PostHTML options when passing an array of plugins
+ * @returns {Transform}
  */
-module.exports = rc((loadConfig) => {
-  return transform((file, enc, cb) => {
-    if (file.isNull()) {
-      return cb(null, file)
-    }
+function gulpPosthtml(plugins, options) {
+  const loadConfig = createConfigLoader(plugins, options);
 
-    if (file.isStream()) {
-      return cb(
-        new PluginError({
-          plugin: PLUGIN_NAME,
-          message: 'Streams are not supported'
-        })
-      )
-    }
+  return new Transform({
+    objectMode: true,
+    transform(file, enc, cb) {
+      if (file.isNull()) {
+        cb(null, file);
+        return;
+      }
 
-    loadConfig(file).then((config) => {
-      config.options = Object.assign(
-        { from: file.path, to: file.path }, config.options
-      )
+      if (file.isStream()) {
+        cb(createPluginError('Streams are not supported'));
+        return;
+      }
 
-      return posthtml(config.plugins)
-        .process(file.contents.toString(enc), config.options)
-        .then((result) => {
-          file.contents = Buffer.from(result.html)
-          cb(null, file)
+      loadConfig(file)
+        .then((config = {}) => {
+          const posthtmlOptions = {
+            from: file.path,
+            to: file.path,
+            ...config.options,
+          };
+
+          const encoding = enc && enc !== 'buffer' ? enc : 'utf8';
+
+          return posthtml(config.plugins || [])
+            .process(file.contents.toString(encoding), posthtmlOptions)
+            .then((result) => {
+              file.contents = Buffer.from(result.html);
+              cb(null, file);
+            });
         })
         .catch((err) => {
-          // passing the error object directly would usually be fine,
-          // but plugins like posthtml-expressions are an exception, so we're being safe
+          // Passing the error object directly can break plugins like posthtml-expressions
           // https://github.com/posthtml/posthtml-expressions/issues/89
-          cb(
-            new PluginError({
-              plugin: PLUGIN_NAME,
-              message: err.message,
-              stack: err.stack,
-              showStack: true
-            })
-          )
-        })
-    })
-  })
-})
+          cb(createPluginError(err.message, err));
+        });
+    },
+  });
+}
+
+module.exports = gulpPosthtml;
