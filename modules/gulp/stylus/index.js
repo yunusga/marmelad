@@ -1,59 +1,96 @@
-const through = require('through2');
-const stylus = require('accord').load('stylus');
-const rext = require('replace-ext');
-const { extname } = require('path');
+'use strict';
 
+const { Transform } = require('node:stream');
+const path = require('node:path');
+const stylus = require('stylus');
 const PluginError = require('plugin-error');
 const applySourceMap = require('vinyl-sourcemaps-apply');
 
-function guErr(err) {
-  return new PluginError('gulp-stylus', err);
+const PLUGIN_NAME = 'gulp-stylus';
+
+function createPluginError(err) {
+  return new PluginError(PLUGIN_NAME, err);
 }
 
-module.exports = function (options) {
-  var opts = Object.assign({}, options);
+function replaceExtToCss(filePath) {
+  const parsed = path.parse(filePath);
+  return path.format({
+    dir: parsed.dir,
+    name: parsed.name,
+    ext: '.css',
+  });
+}
 
-  return through.obj(function (file, enc, cb) {
+function gulpStylus(options = {}) {
+  return new Transform({
+    objectMode: true,
+    transform(file, enc, cb) {
+      if (file.isStream()) {
+        cb(createPluginError('Streaming not supported'));
+        return;
+      }
 
-    if (file.isStream()) {
-      return cb(guErr('Streaming not supported'));
-    }
-    if (file.isNull()) {
-      return cb(null, file);
-    }
-    if (extname(file.path) === '.css') {
-      return cb(null, file);
-    }
-    if (file.sourceMap || opts.sourcemap) {
-      opts.sourcemap = Object.assign({ basePath: file.base }, opts.sourcemap);
-    }
-    if (file.data) {
-      opts.define = file.data;
-    }
-    opts.filename = file.path;
+      if (file.isNull()) {
+        cb(null, file);
+        return;
+      }
 
-    stylus.render(file.contents.toString(enc || 'utf-8'), opts)
-      .catch(function (err) {
-        delete err.input;
-        return cb(guErr(err));
-      })
-      .done(function (res) {
-        if (res == null) {
+      if (path.extname(file.path) === '.css') {
+        cb(null, file);
+        return;
+      }
+
+      const renderOpts = {
+        ...options,
+        filename: file.path,
+      };
+
+      if (file.sourceMap || options.sourcemap) {
+        renderOpts.sourcemap = {
+          basePath: file.base,
+          ...(typeof options.sourcemap === 'object' ? options.sourcemap : {}),
+        };
+      }
+
+      if (file.data) {
+        renderOpts.define = {
+          ...options.define,
+          ...file.data,
+        };
+      }
+
+      const sourceEncoding =
+        enc && Buffer.isEncoding(enc) && enc !== 'buffer' ? enc : 'utf8';
+      const input = file.contents.toString(sourceEncoding);
+
+      stylus.render(input, renderOpts, (err, css, renderer) => {
+        if (err) {
+          delete err.input;
+          cb(createPluginError(err));
           return;
         }
-        if (res.result !== undefined) {
-          file.path = rext(file.path, '.css');
-          if (res.sourcemap) {
-            res.result = res.result.replace(/\/\*[@#][\s\t]+sourceMappingURL=.*?\*\/$/mg, '');
-            res.sourcemap.file = file.relative;
-            applySourceMap(file, res.sourcemap);
-          }
-          file.contents = new Buffer.from(res.result);
-          return cb(null, file);
+
+        file.path = replaceExtToCss(file.path);
+
+        const sourcemap = renderer?.sourcemap;
+        if (sourcemap) {
+          const cleanCss = css.replace(
+            /\/\*[@#][\s\t]+sourceMappingURL=.*?\*\/$/mg,
+            ''
+          );
+          sourcemap.file = file.relative;
+          applySourceMap(file, sourcemap);
+          file.contents = Buffer.from(cleanCss);
+        } else {
+          file.contents = Buffer.from(css);
         }
+
+        cb(null, file);
       });
+    },
   });
+}
 
-};
+gulpStylus.stylus = stylus;
 
-module.exports.stylus = require('stylus');
+module.exports = gulpStylus;
