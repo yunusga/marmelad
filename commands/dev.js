@@ -496,7 +496,10 @@ module.exports = (opts) => {
       `${settings.paths.static}/**/*.*`,
       `!${settings.paths.static}/**/Thumbs.db`,
       `!${settings.paths.static}/**/*tmp*`,
-    ], { dot: true })
+    ], {
+      dot: true,
+      encoding: false,
+    })
       .pipe(plumber())
       .pipe(gulp.dest(settings.paths.storage));
 
