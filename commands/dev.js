@@ -629,7 +629,14 @@ module.exports = (opts) => {
     ], watchOpts, gulp.parallel('scripts:others'));
 
     /* NunJucks Pages */
-    const watchPages = chokidar.watch(`${settings.paths._pages}/**/*.html`, watchOpts);
+    const watchPages = gulp.watch(settings.paths._pages, {
+      ignoreInitial: true,
+      ignored: (filePath, stats) => {
+        if (!stats || stats.isDirectory()) return false;
+
+        return !filePath.endsWith('.html') && !filePath.endsWith('.njk');
+      }
+    });
 
     watchPages
       .on('add', (pagePath) => {
@@ -645,7 +652,16 @@ module.exports = (opts) => {
         watchPages.unwatch(pagePath);
       });
 
-    const watchBlocks = chokidar.watch(`${settings.paths._blocks}/**/*.html`, watchOpts);
+    let watchedPaths = watchPages.getWatched();
+
+    const watchBlocks = chokidar.watch(settings.paths._blocks, {
+      ignoreInitial: true,
+      ignored: (filePath, stats) => {
+        if (!stats || stats.isDirectory()) return false;
+
+        return !filePath.endsWith('.html') && !filePath.endsWith('.njk');
+      }
+    });
 
     /* NunJucks Blocks */
     watchBlocks
