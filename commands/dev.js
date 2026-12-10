@@ -20,6 +20,7 @@ const sass = require('gulp-sass')(require('sass'));
 const sassGlob = require('gulp-sass-glob');
 const gif = require('gulp-if');
 const plumber = require('../modules/gulp/plumber');
+const setExtname = require('../modules/gulp/set-extname');
 const tap = require('../modules/gulp/tap');
 const combineAndSortMQ = require('postcss-sort-media-queries');
 const concat = require('gulp-concat');
@@ -151,6 +152,7 @@ module.exports = (opts) => {
       .pipe(rename({
         dirname: '',
       }))
+      .pipe(setExtname('.html'))
       .pipe(gulp.dest(settings.paths.dist));
 
     stream.on('end', () => {
