@@ -295,7 +295,7 @@ module.exports = (opts) => {
    * Scripts blocks
    */
   gulp.task('scripts:others', (done) => {
-    const include = require('gulp-include');
+    const include = require('../modules/gulp/include');
 
     let hasError = false;
 
