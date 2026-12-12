@@ -42,6 +42,8 @@ console.log(`Marmelad Warmed at ${Math.round(performance.now())}ms`);
 module.exports = (opts) => {
   const settings = getSettings();
 
+  settings.cliOpts = opts;
+
   let bsPS = null;
 
   const browserslistrcPath = path.join(process.cwd(), '.browserslistrc');

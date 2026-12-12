@@ -38,7 +38,7 @@ function nunjucks(templater, templateData) {
 
       templater.env.renderString(content, context, (err, res) => {
         if (err) {
-          return cb(new PluginError(PLUGIN_NAME, err));
+          return callback(new PluginError(PLUGIN_NAME, err));
         }
 
         file.contents = Buffer.from(res);
