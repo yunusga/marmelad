@@ -1,6 +1,6 @@
 {
   "name": "marmelad",
-  "version": "7.19.0",
+  "version": "7.20.1",
   "description": "Заготовка фронтенд проекта для продвинутых и начинающих 🤘",
   "preferGlobal": true,
   "engines": {
