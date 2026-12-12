@@ -23,7 +23,7 @@ class Incw {
       _ctx: data,
     });
 
-    return this._env.render(path.join(process.cwd(), this._opts.paths._blocks, name, `${name}.html`), this._store);
+    return this._env.render(`${name}.html`, this._store);
   }
 }
 

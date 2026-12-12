@@ -8,9 +8,7 @@
 <img src="marmelad.svg?sanitize=true" align="right" title="Marmelad logo made by Jelly beans from www.flaticon.com is licensed by CC 3.0 BY" width="100" height="100">
 
 
-[RU](README.md), UZ 
-
-
+[RU](README.md), UZ
 
 Web dasturlash sohasida tajribaga ega yoki bu sohani endigina o'rganayotganlar uchun front-end loyihasini tayyorlash moduli. Fayl tuzilishi va loyiha ma'lumotlarini tartibga solishda "BEM" yondashuvi tufayli jamoada yagona loyiha tuzilmasini saqlash va loyihalar o'rtasida tayyor bloklarni boshqa bloklar ichida osongina qayta ishlatishni qo'llab quvvatlaydi.
 
@@ -41,10 +39,6 @@ Marmelad modullari bir marta o'rnatiladi va faqat uni yangilanib boriladi, ya'ni
   - [`incw` kengaytma](#incw-kengaytma)
 - [Uslublar to'plami](#uslublar-toplami)
   - [Post CSS plaginlari](#post-css-plaginlari)
-
-## Diqqat 
-
-> [node-w3c-validator](https://www.npmjs.com/package/node-w3c-validator) ishlashi uchun [java](https://java.com) ni o'rnatishingiz kerak.
 
 ## O'rnatish
 
@@ -198,21 +192,9 @@ mv old-block-name new-block-name
 # blok fayllari va blok fayllari ichidagi barcha o'zgarishlar nomini o'zgartirish
 mv old-block-name new-block-name --hard
 
-# fayllardagi  o'zgarishlarni ko'rish 
+# fayllardagi  o'zgarishlarni ko'rish
 mv old-block-name new-block-name --dry --hard
 ```
-
-### `lint` W3C validator
-
-Tayyor bo'lgan loyihada W3C validatorni ishga tushirish.
-
-> W3C validator faqat loyiha tayyor bo'lganidan keyin ishga tushirilishi kerak, aks holda tekshirish natijalari noto'g'ri bo'ladi.
-
-```bash
-mmd dev --build && mmd lint
-```
-
-
 ### `dist` vazifalarni chiqarish
 
 > Eksperimental buyruq, hali hech qanday variantni o'tkazib bo'lmaydi. Faqat loyihaning yakuniy fayllari bilan ishlaydi, manba kodi hech qanday tarzda ta'sir qilmaydi.

@@ -1,4 +1,5 @@
-const cheerio = require('cheerio');
+const { Parser } = require('htmlparser2');
+
 /**
  * Return array of paths to blocks.
  * @param {string} blocksPath path to _blocks directory
@@ -6,13 +7,22 @@ const cheerio = require('cheerio');
  */
 module.exports = (file, cb) => {
   try {
-    const $ = cheerio.load(file.contents.toString());
-    const blocks = $('[block]');
+    const html = file.contents.toString();
     const blocksSet = new Set();
 
-    blocks.each((index, block) => {
-      blocksSet.add($(block).attr('block'));
-    });
+    const parser = new Parser(
+      {
+        onattribute(name, value) {
+          if (name === 'block') {
+            blocksSet.add(value);
+          }
+        },
+      },
+      { decodeEntities: false }
+    );
+
+    parser.write(html);
+    parser.end();
 
     cb(false, blocksSet);
   } catch (error) {

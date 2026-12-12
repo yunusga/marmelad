@@ -25,6 +25,15 @@ program
     require('../commands/init')(dirName, opts);
   });
 
+program
+  .command('create [dirName]')
+  .description('Create new project')
+  .option('-t, --test', 'required for testing')
+  .option('-c, --css [styl,scss,sass]', 'set stylesheet <engine> support', 'styl')
+  .action((dirName, options) => {
+    require('../commands/create')(dirName, options);
+  });
+
 // Start dev server
 program
   .command('dev')

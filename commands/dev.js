@@ -42,6 +42,8 @@ console.log(`Marmelad Warmed at ${Math.round(performance.now())}ms`);
 module.exports = (opts) => {
   const settings = getSettings();
 
+  settings.cliOpts = opts;
+
   let bsPS = null;
 
   const browserslistrcPath = path.join(process.cwd(), '.browserslistrc');
@@ -295,7 +297,7 @@ module.exports = (opts) => {
    * Scripts blocks
    */
   gulp.task('scripts:others', (done) => {
-    const include = require('gulp-include');
+    const include = require('../modules/gulp/include');
 
     let hasError = false;
 
