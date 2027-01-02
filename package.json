@@ -101,7 +101,7 @@
     "sass": "^2.3.0",
     "stylelint": "^18.2.0",
     "stylus": "^0.64.0",
-    "tar": "8.1.7",
+    "tar": "8.2.2",
     "vinyl-sourcemaps-apply": "^0.2.1"
   },
   "overrides": {
