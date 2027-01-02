@@ -98,7 +98,7 @@
     "posthtml-attrs-sorter": "1.1.0",
     "posthtml-load-config": "^2.0.0",
     "replace-in-file": "^9.0.0",
-    "sass": "^1.109.0",
+    "sass": "^2.3.0",
     "stylelint": "^18.2.0",
     "stylus": "^0.64.0",
     "tar": "8.1.7",
